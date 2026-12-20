@@ -6,6 +6,7 @@ import {
   calculateWeeklySessions, computeSetVolumeKg, getCurrentBodyWeight, getVestWeightKg
 } from '../engine/progression.js';
 import { escapeHtml, escapeAttr, formatDateShort, formatTime, getThemeInfo } from '../utils.js';
+import { weeklyMuscleVolume } from '../engine/muscles.js';
 
 function buildExerciseChartSVG(exerciseName, metric, state) {
   const theme = getThemeInfo(state.profile?.theme);
@@ -117,6 +118,8 @@ export function renderProgressView(state) {
   const chartHtml = selectedEx
     ? buildExerciseChartSVG(selectedEx, metric, state)
     : `<div class="py-10 text-center text-xs text-muted">Completa tu primer entrenamiento para ver tu gráfica de evolución aquí.</div>`;
+  const muscleRows = weeklyMuscleVolume(state.history);
+  const muscleMax = Math.max(1, ...muscleRows.map((row) => row.sets));
 
   return `
     <div class="stack-4">
@@ -157,6 +160,26 @@ export function renderProgressView(state) {
         ` : ''}
 
         ${chartHtml}
+      </section>
+
+      <section class="card card--lg">
+        <h3 class="text-sm font-extrabold text-strong mb-1">Volumen muscular · 7 días</h3>
+        <p class="text-2xs text-muted mb-3">Series del músculo principal cuentan 1; las del secundario, 0.5.</p>
+        ${muscleRows.length ? `
+          <div class="stack-2">
+            ${muscleRows.map((row) => `
+              <div>
+                <div class="row-between text-xs mb-1">
+                  <span class="font-semibold text-strong">${escapeHtml(row.label)}</span>
+                  <span class="tabular-nums text-muted">${row.sets}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${Math.round((row.sets / muscleMax) * 100)}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<p class="text-xs text-muted">Cuando registres series, aquí verás qué grupos musculares trabajaste esta semana.</p>'}
       </section>
 
       <section>

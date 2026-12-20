@@ -7,6 +7,7 @@ import {
 } from '../utils.js';
 import { planRoutineAdaptation } from '../engine/adapt.js';
 import { getReturnBlock, describeReturnBlock } from '../engine/progression.js';
+import { MOVEKIT_ATTRIBUTION, MOVEKIT_LICENSE_URL } from '../data/movekit.js';
 
 const GOAL_LABELS = {
   hypertrophy: 'Hipertrofia',
@@ -380,6 +381,17 @@ export function renderSettingsView(state, deferredInstallPrompt) {
           </div>
         </div>
         ${installAction}
+      </section>
+
+      <section class="card card--lg stack-3">
+        <h3 class="section-eyebrow">Acerca de los datos</h3>
+        <p class="text-xs text-soft leading-relaxed">${MOVEKIT_ATTRIBUTION}.</p>
+        <p class="text-2xs text-muted leading-relaxed">
+          AlphaHome usa solo metadatos abiertos: nombres en español, alias, músculos, equipo, patrón, mecánica y MET.
+          No incluye videos, pósters ni textos de coaching de MoveKit.
+          Licencia:
+          <a href="${MOVEKIT_LICENSE_URL}" target="_blank" rel="noopener noreferrer" class="text-accent">CC BY 4.0</a>.
+        </p>
       </section>
     </div>
   `;

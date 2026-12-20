@@ -19,6 +19,7 @@ import {
   getWorkingSetCount, describeReturnBlock
 } from './engine/progression.js';
 import { planRoutineAdaptation, adaptationKey, movementFits } from './engine/adapt.js';
+import { suggestMuscleSwaps } from './engine/muscles.js';
 import {
   tutTimer, getSessionElapsedSeconds, startSessionTicker, stopSessionTicker,
   updateSessionTimerUI, startRestTimer, restoreRestTimer, adjustRestTimer,
@@ -346,6 +347,8 @@ function openSwapExerciseModal(exIdx, context = 'active', dayId = null) {
   if (!ex) return;
 
   const alts = (ex.alternatives || []).filter((name) => movementFits(name, state.equipment, state.space));
+  const muscleAlts = suggestMuscleSwaps(ex.name, state.equipment, state.space)
+    .filter((name) => !alts.includes(name));
   openModal(`
     <div class="modal-header">
       <h3 class="modal-title">Cambiar Ejercicio</h3>
@@ -364,6 +367,18 @@ function openSwapExerciseModal(exIdx, context = 'active', dayId = null) {
         </button>
       `).join('') : '<p class="text-xs text-muted">No hay alternativas predefinidas.</p>'}
     </div>
+
+    ${muscleAlts.length ? `
+      <div class="stack-2 mb-4">
+        <p class="section-eyebrow">Mismo grupo muscular</p>
+        ${muscleAlts.map((altName) => `
+          <button type="button" class="list-card list-card--btn row-between gap-2" data-swap-pick="${escapeAttr(altName)}">
+            <span class="text-sm font-semibold text-strong text-left">${escapeHtml(altName)}</span>
+            <span class="text-xs font-bold text-accent shrink-0">Elegir →</span>
+          </button>
+        `).join('')}
+      </div>
+    ` : ''}
 
     <div class="divider mb-3"></div>
     <p class="field-label">O escribe un ejercicio personalizado</p>

@@ -432,7 +432,8 @@ function openCatalogPickerModal(day, onChanged, openTech, onBack) {
     const pool = EXERCISE_CATALOG.filter((item) => {
       if (item.group === 'Calentamiento') return false;
       if (activeGroup !== 'Todos' && item.group !== activeGroup) return false;
-      if (q && !item.name.toLowerCase().includes(q) && !item.muscles.toLowerCase().includes(q)) return false;
+      const haystack = [item.name, item.nameEs, item.muscles, ...(item.aliases || [])].join(' ').toLowerCase();
+      if (q && !haystack.includes(q)) return false;
       return true;
     });
     const hidden = pool.filter((item) => !movementFits(item.name, state.equipment, state.space)).length;
