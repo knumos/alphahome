@@ -1,7 +1,12 @@
 /**
  * AlphaHome — Catálogo Maestro de Ejercicios y Guías Técnicas
  * Cada ejercicio está enlazado a su arquetipo 3D exacto en js/svg/poses.js.
+ * Los metadatos de músculos, alias y patrón se enriquecen con MoveKit (CC BY 4.0).
  */
+
+import {
+  NEW_HOME_EXERCISES, applyMoveKitEnrichment, fillNewExerciseMuscles
+} from './catalogEnrich.js';
 
 export const EXERCISE_CATALOG = [
   // ---- PECHO ----
@@ -814,23 +819,44 @@ export const EXERCISE_CATALOG = [
   }
 ];
 
+for (const extra of NEW_HOME_EXERCISES) {
+  EXERCISE_CATALOG.push(fillNewExerciseMuscles({ ...extra }));
+}
+
 const HALLWAY_IDS = new Set(['walking_lunge', 'farmer_carry', 'bear_crawl']);
-const OVERHEAD_IDS = new Set(['pullup', 'chinup', 'overhead_press', 'scapular_hang', 'band_pulldown']);
+const OVERHEAD_IDS = new Set([
+  'pullup', 'chinup', 'overhead_press', 'scapular_hang', 'band_pulldown',
+  'band_assisted_pullup', 'hanging_knee_raise', 'dead_hang', 'standing_ohp',
+  'band_straight_arm_pulldown'
+]);
 const DECLINE_IDS = new Set(['decline_press', 'decline_fly', 'decline_crunch', 'decline_french_press']);
-const BAR_IDS = new Set(['pullup', 'chinup', 'face_pull', 'band_tricep', 'scapular_hang', 'band_pulldown']);
+const BAR_IDS = new Set([
+  'pullup', 'chinup', 'face_pull', 'band_tricep', 'scapular_hang', 'band_pulldown',
+  'band_assisted_pullup', 'hanging_knee_raise', 'dead_hang', 'band_straight_arm_pulldown'
+]);
+const BAND_EXTRA_IDS = new Set(['band_assisted_pullup']);
 const BELT_IDS = new Set(['chain_curl']);
 const BENCH_IDS = new Set([
   'incline_press', 'flat_press', 'decline_press', 'incline_fly', 'decline_fly',
   'chest_row', 'one_arm_row', 'overhead_press', 'rear_delt', 'bulgarian',
   'hip_thrust', 'incline_curl', 'french_press', 'decline_french_press',
-  'decline_crunch', 'db_pullover', 'calf_raise_seated', 'bench_dip'
+  'decline_crunch', 'db_pullover', 'calf_raise_seated', 'bench_dip',
+  'db_flat_fly', 'arnold_press', 'concentration_curl', 'single_leg_hip_thrust',
+  'wrist_curl'
 ]);
 const COMPOUND_IDS = new Set([
   'incline_press', 'flat_press', 'decline_press', 'pushup', 'pullup', 'chinup',
   'chest_row', 'one_arm_row', 'overhead_press', 'bulgarian', 'goblet_squat',
   'rdl', 'hip_thrust', 'lunge_rotation', 'walking_lunge', 'bench_dip',
-  'band_pulldown', 'band_row', 'farmer_carry'
+  'band_pulldown', 'band_row', 'farmer_carry',
+  'floor_press', 'close_grip_pushup', 'band_assisted_pullup', 'bent_over_row',
+  'arnold_press', 'standing_ohp', 'pike_pushup', 'db_sumo_squat', 'db_front_squat',
+  'db_lateral_lunge', 'single_leg_rdl', 'kickstand_rdl', 'single_leg_bridge',
+  'db_deadlift', 'band_straight_arm_pulldown', 'wall_sit', 'single_leg_hip_thrust',
+  'band_rdl'
 ]);
+
+applyMoveKitEnrichment(EXERCISE_CATALOG);
 
 for (const item of EXERCISE_CATALOG) {
   if (HALLWAY_IDS.has(item.id)) item.spaceNeed = 'hallway';
@@ -844,16 +870,23 @@ for (const item of EXERCISE_CATALOG) {
     bench: BENCH_IDS.has(item.id),
     decline: DECLINE_IDS.has(item.id),
     bar: BAR_IDS.has(item.id),
-    bands: item.equipment === 'band',
+    bands: item.equipment === 'band' || BAND_EXTRA_IDS.has(item.id),
     belt: BELT_IDS.has(item.id),
     dumbbell: item.equipment === 'dumbbell',
     hallway: item.spaceNeed === 'hallway'
   };
 }
 
-export const CATALOG_BY_NAME = new Map(
-  EXERCISE_CATALOG.map((item) => [item.name.toLowerCase(), item])
-);
+export const CATALOG_BY_NAME = new Map();
+for (const item of EXERCISE_CATALOG) {
+  CATALOG_BY_NAME.set(item.name.toLowerCase(), item);
+}
+for (const item of EXERCISE_CATALOG) {
+  for (const alias of item.aliases || []) {
+    const key = String(alias).toLowerCase();
+    if (!CATALOG_BY_NAME.has(key)) CATALOG_BY_NAME.set(key, item);
+  }
+}
 
 export const CATALOG_BY_ARCHETYPE = new Map();
 for (const item of EXERCISE_CATALOG) {
@@ -879,6 +912,10 @@ export function getExerciseRole(exercise) {
  * Resuelve cualquier nombre de ejercicio, calentamiento o alternativa hacia
  * su guía técnica + arquetipo 3D exacto (sin mapeos contradictorios).
  */
+export function findCatalogExercise(name) {
+  return CATALOG_BY_NAME.get(String(name || '').trim().toLowerCase()) || null;
+}
+
 export function resolveExerciseGuide(name) {
   const raw = String(name || '').trim();
   const exact = CATALOG_BY_NAME.get(raw.toLowerCase());

@@ -1,6 +1,6 @@
 /* AlphaHome — Service Worker v2 (100% offline sin dependencia de CDN de estilos)
    Rutas relativas para funcionar en GitHub Pages bajo /alphahome/. */
-const CACHE_VERSION = 'alphahome-v4';
+const CACHE_VERSION = 'alphahome-v5';
 
 const SHELL = [
   './',
@@ -14,7 +14,11 @@ const SHELL = [
   './js/state.js',
   './js/utils.js',
   './js/data/catalog.js',
+  './js/data/catalogEnrich.js',
+  './js/data/movekit.js',
   './js/data/templates.js',
+  './js/engine/adapt.js',
+  './js/engine/muscles.js',
   './js/engine/progression.js',
   './js/engine/timers.js',
   './js/svg/rig3d.js',

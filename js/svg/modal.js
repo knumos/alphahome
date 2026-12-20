@@ -5,6 +5,8 @@
 import { POSES_3D } from './poses.js';
 import { renderScene3D } from './rig3d.js';
 import { resolveExerciseGuide } from '../data/catalog.js';
+import { MOVEKIT_ATTRIBUTION } from '../data/movekit.js';
+import { MOVEKIT_HOME } from '../data/movekit.js';
 import { escapeHtml, openModal, closeModal, getThemeInfo } from '../utils.js';
 
 const techAnim = {
@@ -114,6 +116,8 @@ export function openTechniqueModal(exerciseName, themeId = 'cyan') {
         <span class="chip chip--accent">Guía Técnica 3D • 3 Proyecciones</span>
         <h3 class="modal-title mt-1">${escapeHtml(exerciseName)}</h3>
         <p class="text-xs text-muted mt-0.5">${escapeHtml(guide.muscles || '')}</p>
+        ${guide.nameEs && guide.nameEs !== exerciseName ? `<p class="text-2xs text-faint mt-0.5">También: ${escapeHtml(guide.nameEs)}</p>` : ''}
+        ${guide.movementPattern?.length ? `<p class="text-2xs text-muted mt-0.5">${escapeHtml(guide.movementPattern.map((p) => MOVEKIT_HOME.patternsEs[p] || p).join(' · '))}${guide.met ? ` · MET ${guide.met}` : ''}</p>` : ''}
       </div>
       <button type="button" class="icon-btn" data-close-modal aria-label="Cerrar">✕</button>
     </div>
@@ -159,6 +163,7 @@ export function openTechniqueModal(exerciseName, themeId = 'cyan') {
       <span>▶ Ver video real en YouTube</span>
       <span class="text-muted">↗</span>
     </a>
+    <p class="text-2xs text-muted mt-3">${MOVEKIT_ATTRIBUTION}.</p>
   `, { onClose: stopTechniqueAnim });
 
   const content = document.getElementById('modal-content');
